@@ -92,6 +92,38 @@
     try { return description ? JSON.parse(description) : null; } catch (e) { return null; }
   }
 
+  // Colonnes Référence (Ref:T, RefList:T) : le numéro de ligne est remplacé par la valeur affichée de la table liée
+  // (sa colonne d'affichage, sinon Nom, Titre ou Name). refs : [{ col, liste, table, cible }] ; lire(table) : Promise<lignes>.
+  // En cas d'échec (table illisible), la colonne garde ses numéros : rien ne casse.
+  async function resoudreReferences(lignes, types, refs, lire) {
+    for (var i = 0; i < refs.length; i++) {
+      var r = refs[i], cibles;
+      try { cibles = await lire(r.table); } catch (e) { continue; }
+      var cle = r.cible || ["Nom", "Titre", "Name", "titre", "nom"].filter(function (k) { return cibles.length && k in cibles[0]; })[0];
+      if (!cle) { continue; }
+      var index = {};
+      cibles.forEach(function (x) { index[x.id] = x[cle] == null ? "" : String(x[cle]); });
+      lignes.forEach(function (l) {
+        var v = l[r.col];
+        if (r.liste) {
+          var ids = Array.isArray(v) ? (v[0] === "L" ? v.slice(1) : v) : [];
+          l[r.col] = ["L"].concat(ids.map(function (id) { return index[id]; }).filter(Boolean));
+        } else {
+          l[r.col] = v ? (index[v] || "") : "";
+        }
+      });
+      types[r.col] = r.liste ? "ChoiceList" : "Text";
+    }
+  }
+  function referencesDe(cols, tous, colId, type, visible) {
+    return cols.map(function (c) {
+      var m = /^(Ref|RefList):(\w+)$/.exec(type(c) || "");
+      if (!m) { return null; }
+      var v = visible(c), cible = v ? (tous.filter(function (x) { return x.id === v; })[0] || {}).colId : null;
+      return { col: colId(c), liste: m[1] === "RefList", table: m[2], cible: cible || null };
+    }).filter(Boolean);
+  }
+
   // Page publique : document Grist partagé en lecture publique (lecture anonyme, règles d'accès respectées).
   function sourceRest(lien, table) {
     var cible = analyserLienDocument(lien);
@@ -110,6 +142,17 @@
           if (c.id === NOM_COLONNE_CONFIG) { config = lireConfig(c.fields.description); }
         });
         var lignes = res[1].records.map(function (r) { return Object.assign({ id: r.id }, r.fields); });
+        var refs = res[0].columns.map(function (c) {
+          var m = /^(Ref|RefList):(\w+)$/.exec(c.fields.type || "");
+          return m ? { col: c.id, liste: m[1] === "RefList", table: m[2], visible: c.fields.visibleCol } : null;
+        }).filter(Boolean);
+        await resoudreReferences(lignes, types, refs, async function (t) {
+          var r = refs.filter(function (x) { return x.table === t; })[0];
+          var cr = await Promise.all([fetch(base + "/tables/" + encodeURIComponent(t) + "/columns").then(json), fetch(base + "/tables/" + encodeURIComponent(t) + "/records").then(json)]);
+          var vis = r && r.visible ? cr[0].columns.filter(function (c) { return c.fields.colRef === r.visible; })[0] : null;
+          if (vis) { refs.forEach(function (x) { if (x.table === t) { x.cible = vis.id; } }); }
+          return cr[1].records.map(function (x) { return Object.assign({ id: x.id }, x.fields); });
+        });
         return { config: config, lignes: lignes, types: types };
       },
       urlPj: function (id, telechargement) {
@@ -150,6 +193,9 @@
           if (c.colId === NOM_COLONNE_CONFIG) { config = lireConfig(c.description); }
         });
         var lignes = enLignes(await grist.docApi.fetchTable(tableId));
+        var tous = enLignes(await grist.docApi.fetchTable("_grist_Tables_column"));
+        var refs = referencesDe(cols, tous, function (c) { return c.colId; }, function (c) { return c.type; }, function (c) { return c.visibleCol; });
+        await resoudreReferences(lignes, types, refs, async function (t) { return enLignes(await grist.docApi.fetchTable(t)); });
         return { config: config, lignes: lignes, types: types, tableId: tableId };
       },
       urlPj: function (id, telechargement) {

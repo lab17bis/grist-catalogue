@@ -64,6 +64,8 @@ Arrivé dans l'éditeur par le bouton *Configurer* de la page de lecture (`index
 
 Les réglages sont enregistrés en JSON dans la **description de la colonne `Config_catalogue`** de la table. Ne supprimez pas cette colonne.
 
+Les tables créées pour le catalogue dans les espaces (`Ressources`, `Offre`) ont des colonnes en minuscules (`titre`, `resume`, `publie`), alors que les autres outils écrivent `Titre`, `Resume`. Le catalogue s'en accommode, puisque chaque colonne se choisit dans les réglages. En revanche, les filtres communs de grist-graphique relient les tables par le nom exact de la colonne : `titre` et `Titre` ne s'y rejoignent pas.
+
 ## Le reprendre et l'adapter
 
 - **L'utiliser tel quel** : pointez vos documents Grist vers les adresses ci-dessus. Aucune installation n'est nécessaire.
@@ -95,7 +97,7 @@ Visiteur ──> page DSFR (ce dépôt, GitHub Pages)
 ## Limites
 
 - Le catalogue public suppose un document partagé en lecture publique. Pour un catalogue interne, utilisez la vue dans Grist.
-- Les colonnes de type Référence s'affichent sous forme de numéro : préférez des colonnes Texte, Choix ou Liste de choix.
+- Les colonnes de type Référence (vers une autre table, par exemple `Personnes`) s'affichent par la valeur de leur colonne d'affichage, ou à défaut `Nom` ou `Titre`. Sur la page publique, la table liée doit aussi être lisible publiquement ; sinon, le numéro reste affiché.
 - Pas de pagination : le widget est prévu pour quelques centaines de fiches.
 - Aucun audit RGAA n'a été mené.
 
@@ -114,6 +116,7 @@ Plusieurs outils de la même famille peuvent travailler dans un même document G
 - **Une seule table `Personnes`** par document. Colonne commune : `Nom`. Colonnes facultatives reconnues par tous : `Email` et `Structure` (référence à `Structures`). Un outil lit cette table si elle existe et la crée seulement si elle manque. Il n'y ajoute que ses propres colonnes.
 - **Une seule table `Structures`** pour les équipes, services ou établissements : `Nom`, `Sigle`, `Type`, `Parent` (structure de rattachement).
 - **Aucun outil ne supprime ni ne renomme** une table ou une colonne qu'il n'a pas créée.
+- **Seul ou relié** : chaque outil fonctionne seul. Quand les tables d'un autre outil sont présentes dans le document, il propose des liens facultatifs (colonnes `…_fiche` calculées par Grist, passerelles d'un outil à l'autre) ; rien n'est ajouté sans un clic d'un propriétaire, et retirer un lien ne perd aucune donnée.
 - **Les autres tables portent des noms propres à chaque outil**, pour éviter les collisions (par exemple `Actions` pour grist-projet, `Actions_reunion` pour grist-reunion). Les réglages sont rangés dans la description d'une colonne technique propre à l'outil (`Config_…`).
 - **Identifier la personne connectée** : un widget ne connaît pas l'adresse de la personne connectée. Les colonnes « créé par » utilisent une formule `user.Email` calculée à la création. Seul un outil qui doit relier la personne connectée à sa fiche crée la table `Comptes`.
 

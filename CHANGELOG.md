@@ -2,6 +2,10 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
+## 2026-12-02 (passerelles entre outils)
+- Les colonnes Référence (vers une autre table, par exemple `Personnes`) s'affichent par leur valeur (colonne d'affichage, sinon `Nom` ou `Titre`) au lieu du numéro de ligne, dans Grist et sur la page publique (si la table liée y est lisible).
+- README : note sur la casse des colonnes des tables du catalogue (`titre`) et les filtres communs de grist-graphique.
+
 ## 2026-11-27 (accès au document)
 - Barre de l'éditeur : le nom du widget et son statut restent sur une ligne ; la barre ne change plus de hauteur quand le statut passe à « non enregistré ».
 - Fichier commun `commun/barre.js` mis à jour (contrôle d'accès des autres widgets) ; cet éditeur garde son propre message en cas de lecture impossible.
