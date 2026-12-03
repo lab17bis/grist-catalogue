@@ -40,7 +40,7 @@
   var BARRE = BL ? BL.creer(document.body, {
     nom: "Widget catalogue", idEtat: "etat", idEnregistrer: "enregistrer", actif: E.vue,
     onglets: [{ id: "reglages", libelle: "Réglages", sous: [{ id: "liste", libelle: "Catalogue" }, { id: "fiche", libelle: "Fiche" }, { id: "json", libelle: "Export et import" }] },
-      { id: "page", libelle: "En-tête et pied" }, { id: "apercu", libelle: "Aperçu" }, { id: "publication", libelle: "Publication" }],
+      { id: "page", libelle: "En-tête et pied" }, { id: "apercu", libelle: "Aperçu" }, { id: "publication", libelle: "Publication" }].concat(window.VisitesLab ? [{ id: "statistiques", libelle: "Statistiques" }] : []),
     annuler: RETOUR ? "Fermer l'éditeur" : null,
     surAnnuler: function () { if (!E.modifie || window.confirm("Fermer sans enregistrer les modifications ?")) { E.modifie = false; location.href = RETOUR; } },
     surChoix: function (i) { E.vue = i; afficher(); }
@@ -51,6 +51,7 @@
     if (!BL) { return; }
     BL.pageUsage(PAGE_USAGE);
     if (PAGE_USAGE) { BL.lienEditer(function () { modeUsage(false); E.vue = "liste"; afficher(); window.scrollTo(0, 0); }); }
+    if (PAGE_USAGE && window.VisitesLab) { window.VisitesLab.demarrer({ outil: "grist-catalogue" }); } // page d'usage dans Grist : une visite
   }
   function blocMode() {
     if (!BL || E.vue !== "publication") { return; }
@@ -426,6 +427,7 @@
     else if (E.vue === "fiche") { vueFiche(); }
     else if (E.vue === "json") { vueJson(); }
     else if (E.vue === "apercu") { vueApercu(); }
+    else if (E.vue === "statistiques" && window.VisitesLab) { window.VisitesLab.monterStatistiques($("#vue"), { outil: "grist-catalogue" }); }
     else { vuePublication(); blocMode(); }
     window.scrollTo(0, y);
   }
