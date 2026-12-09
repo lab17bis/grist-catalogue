@@ -212,7 +212,9 @@ body {
 
 /* Éditeur du catalogue */
 .ce-cases { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
-.ce-ligne3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0 1rem; align-items: end; }
+.ce-ligne3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1.5rem 1rem; align-items: end; }
+.ce-ligne3 > * { margin: 0; min-width: 0; }
+.ce-ligne3:not(:last-child) { margin-bottom: 1.5rem; }
 .ce-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: .875rem; }
 .ce-table th, .ce-table td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid var(--border-default-grey); vertical-align: middle; }
 .ce-table .fr-input { margin: 0; }
