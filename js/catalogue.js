@@ -706,6 +706,12 @@
       }
     }
 
+    // Détail par élément du compteur de visites (commun/visites.js) : sans effet tant que le document ne l'a pas activé.
+    // L'aperçu de l'éditeur (titrePage: false) ne compte rien.
+    function compter(action, element) {
+      try { if (opts.titrePage !== false && global.VisitesLab) { global.VisitesLab.evenement({ action: action, element: element, outil: "grist-catalogue" }); } } catch (e) { /* le compteur ne doit jamais gêner */ }
+    }
+
     function rendreFiche(id) {
       var r = lignes.filter(function (x) { return String(x.id) === String(id); })[0];
       if (!r) { location.hash = ""; return; }
@@ -736,7 +742,7 @@
         fichiers.forEach(function (f) { h += "<li><button type=\"button\" class=\"fr-btn fr-btn--secondary\" data-fichier=\"" + esc(f) + "\">Chargement du fichier…</button></li>"; });
         if (lien) {
           var lib = (c.fiche.libellesLien && sec.colonne && c.fiche.libellesLien[String(enListe(r[sec.colonne])[0])]) || c.fiche.libelleLien;
-          h += "<li><a class=\"fr-btn fr-btn--secondary\" href=\"" + esc(lien) + "\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"" + esc(lib) + " - nouvelle fenêtre\">" + esc(lib) + "</a></li>";
+          h += "<li><a class=\"fr-btn fr-btn--secondary\" data-compter-lien href=\"" + esc(lien) + "\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"" + esc(lib) + " - nouvelle fenêtre\">" + esc(lib) + "</a></li>";
         }
         h += "</ul>";
       }
@@ -749,12 +755,16 @@
           var nom = info.fileName || ("Fichier " + fid);
           b.textContent = "Télécharger : " + nom;
           b.addEventListener("click", function () {
+            compter("Téléchargement", titre(r));
             blobDe(fid).then(function (u) {
               var a = document.createElement("a"); a.href = u; a.download = nom;
               document.body.appendChild(a); a.click(); a.remove();
             }).catch(function () { b.textContent = "Téléchargement impossible : " + nom; });
           });
         });
+      });
+      Array.prototype.forEach.call(app.querySelectorAll("[data-compter-lien]"), function (a) {
+        a.addEventListener("click", function () { compter("Lien", titre(r)); });
       });
       brancherCarrousel();
       if (pdf) { apercuPdf(r); }
@@ -768,6 +778,7 @@
     function rendre() {
       var m = /^#r\/(.+)$/.exec(location.hash);
       var fiche = m ? rendreFiche(decodeURIComponent(m[1])) : null;
+      if (fiche) { compter("Consultation", titre(fiche)); }
       if (!m) { rendreListe(); }
       if (global.PageDSFR) { global.PageDSFR.contextualiser({ titre: fiche ? titre(fiche) : c.titre }); }
       if (opts.titrePage !== false) {
