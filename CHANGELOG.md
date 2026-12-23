@@ -4,6 +4,7 @@ Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans ret
 
 ## En essai (adresse sans numéro, pas encore dans v1)
 
+- Tableau plus large que l'écran : il défile aussi au clavier dans Safari.
 - Rubriques présentées en étiquettes, avec le nombre de fiches ; 21 fiches par page.
 - « Voir aussi » en bas de fiche : fiches choisies ou du même thème (réglage, désactivé dans les catalogues existants).
 - Un champ obligatoire vide ou mal rempli est signalé sous le champ, et le curseur s'y place.
