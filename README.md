@@ -15,7 +15,7 @@ Vous avez une table Grist de fiches : outils, méthodes, ressources, projets, ac
 | Des pièces jointes (PDF, images) | Des vignettes, un aperçu du PDF, des boutons de téléchargement |
 | Une case « publié » | Seules les fiches validées s'affichent |
 
-Démonstration avec des données fictives : <https://lab17bis.github.io/grist-catalogue/v1/?demo>
+Démonstration avec des données fictives : <https://lab17bis.github.io/grist-catalogue/v2/?demo>
 
 ## Ce que le widget sait faire
 
@@ -32,16 +32,16 @@ Démonstration avec des données fictives : <https://lab17bis.github.io/grist-ca
 
 ## Le brancher en 5 minutes
 
-1. **Ajouter l'éditeur** : dans un document Grist, même vide, ajoutez une page *Personnalisé* sur la table de vos fiches (ou sur la table de départ), avec l'adresse `https://lab17bis.github.io/grist-catalogue/v1/editeur.html`, et accordez l'**accès complet**.
+1. **Ajouter l'éditeur** : dans un document Grist, même vide, ajoutez une page *Personnalisé* sur la table de vos fiches (ou sur la table de départ), avec l'adresse `https://lab17bis.github.io/grist-catalogue/v2/editeur.html`, et accordez l'**accès complet**.
 2. **Démarrer** : l'éditeur prépare un catalogue à partir des colonnes de la table. Sur une table vide, il propose aussi *Créer un catalogue d'exemple* : colonnes, fiches fictives et réglages, prêts à adapter.
 3. **Régler** : onglet *Réglages* (sous-onglets *Catalogue* et *Fiche*), puis *En-tête et pied*. Vérifiez dans *Aperçu*, puis cliquez sur *Enregistrer*.
 4. **Ouvrir au public** : partagez le document en lecture publique (*Partager › accès public : Lecteur*). Avec les *Permissions avancées*, réservez la lecture des visiteurs aux fiches publiées : l'onglet *Publication* donne la règle à copier.
 5. **Diffuser** : l'onglet *Publication* vérifie l'accès public et donne le lien de la page :
-   `https://lab17bis.github.io/grist-catalogue/v1/?grist=<lien du document>&table=<table>`
+   `https://lab17bis.github.io/grist-catalogue/v2/?grist=<lien du document>&table=<table>`
 
 Conseil : donnez à la table un nom simple, sans tiret bas final (`Ressources` plutôt que `Base_de_donnees_ressources_`). Certaines messageries coupent ce caractère en fin de lien.
 
-Pour un catalogue interne, non public : ajoutez dans Grist une vue *Personnalisée* avec l'adresse `https://lab17bis.github.io/grist-catalogue/v1/index.html` (accès complet). Le catalogue s'affiche alors avec les droits de chaque personne connectée.
+Pour un catalogue interne, non public : ajoutez dans Grist une vue *Personnalisée* avec l'adresse `https://lab17bis.github.io/grist-catalogue/v2/index.html` (accès complet). Le catalogue s'affiche alors avec les droits de chaque personne connectée.
 
 Le modèle [`modele/modele-grist-catalogue.grist`](modele/modele-grist-catalogue.grist) reste disponible pour qui préfère importer un document tout prêt, règles d'accès comprises.
 
@@ -95,6 +95,12 @@ Visiteur ──> page DSFR (ce dépôt, GitHub Pages)
 - Une fiche masquée par la page (non publiée) reste lisible par l'API si aucune règle d'accès ne la protège. L'onglet *Publication* le signale.
 - Paramètres d'adresse : `?demo` pour la démonstration, `&integre=1` pour masquer l'en-tête et le pied de page (intégration dans un autre site).
 
+## Sélection, avis des visiteurs et bilans de projets
+
+- **Ma sélection** : un bouton *Choisir* sur chaque fiche. Une barre en bas de page compte la sélection, copie son lien (`#s/3,8`) ou imprime les fiches, une par page. La sélection vit dans l'onglet du navigateur ; rien n'est enregistré dans Grist. Elle se masque dans les réglages de la liste.
+- **Avis des visiteurs** : dans les réglages de la fiche, *Demander si la fiche a été utile*. La question s'affiche si le suivi détaillé des visites est activé (onglet *Statistiques*), où les réponses sont totalisées fiche par fiche. Ni nom, ni adresse.
+- **Bilans de projets** : posez l'éditeur sur la table `Projets` de [grist-projet](https://github.com/lab17bis/grist-projet). Il propose un catalogue des bilans, limité aux projets dont la case *Montrer ce bilan dans le catalogue* est cochée. Les règles d'accès de la table s'appliquent : une page publique ne montre que ce que le public a le droit de lire.
+
 ## Statistiques de visite
 
 L'onglet *Statistiques* de l'éditeur compte les affichages des pages du document : pages publiques et vues dans Grist. Il donne le nombre de visites par jour (ou par mois), les heures les plus fréquentées, le détail par page, et permet de filtrer par page et par type d'affichage.
@@ -115,7 +121,11 @@ L'onglet *Statistiques* de l'éditeur compte les affichages des pages du documen
 
 ## Version stable et version en cours
 
-Dans Grist, utilisez l'adresse de la **version stable** : `https://lab17bis.github.io/grist-catalogue/v1/`. Elle ne change que pour corriger un défaut, sans toucher aux tables ni aux réglages. Une évolution qui les modifie paraît sous une nouvelle adresse (`v2/`) : les documents déjà en service restent sur `v1/` tant que vous ne changez pas l'adresse du widget.
+Dans Grist, utilisez l'adresse de la **version stable** : `https://lab17bis.github.io/grist-catalogue/v2/`. Elle ne change que pour corriger un défaut, sans toucher aux tables ni aux réglages. Une évolution qui les modifie paraît sous une nouvelle adresse (`v3/`) : les documents déjà en service gardent leur version tant que vous ne changez pas l'adresse du widget.
+
+### Passer de la version 1 à la version 2
+
+Dans le panneau de la vue Grist (*Widget personnalisé › URL*), remplacez `v1` par `v2` dans l'adresse. Les tables et les réglages sont les mêmes : rien n'est à recopier. La version 2 n'ajoute une table ou une colonne qu'à votre demande. Pour revenir en arrière, remettez `v1` : ce que la version 2 a ajouté est gardé, et ignoré. L'adresse `v1/` et les liens publics déjà diffusés restent en service ; les nouveautés vont dans `v2/`.
 
 L'adresse sans numéro (`https://lab17bis.github.io/grist-catalogue/`) suit la version en cours de développement. Elle sert à essayer les nouveautés ; ne l'utilisez pas pour un document en service.
 

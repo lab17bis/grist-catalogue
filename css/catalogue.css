@@ -54,3 +54,32 @@
 
 #ca-compte:focus { outline: none; }
 @media print { .lab-pagination, .ca-liees { display: none; } }
+
+/* Ma sélection : choisir sur les cartes, barre en bas de page. */
+.ca-carte__tete { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-bottom: .5rem; }
+.ca-carte__tete > :first-child { min-width: 0; margin: 0; }
+.ca-choisir { position: relative; z-index: 2; flex: none; margin: 0; }
+.ca-haut-fiche__gestes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ca-selection { position: sticky; bottom: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-top: 2rem; padding: .75rem 1rem; background: var(--background-overlap-grey); border-top: 2px solid var(--border-plain-blue-france); box-shadow: 0 -2px 6px rgba(0, 0, 18, .16); }
+.ca-selection__compte { margin: 0; }
+.ca-selection__gestes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ca-selection__gestes .fr-btn { margin: 0; }
+.ca-selection__lien { flex: 1 1 100%; margin: 0; }
+.ca-coche { margin-right: .375rem; }
+#ca-impression { display: none; }
+
+/* « Utile ? » en bas de fiche. */
+.ca-utile { background: var(--background-alt-blue-france); padding: 1.25rem 1.5rem; margin: 2rem 0; }
+.ca-utile h2 { margin-bottom: .75rem; }
+.ca-utile__reponses { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: .75rem; }
+.ca-utile__reponses .fr-btn { margin: 0; }
+
+@media print {
+  .ca-selection, .ca-choisir, .ca-utile, .ca-haut-fiche { display: none !important; }
+  body.ca-imprime > :not(#ca-impression) { display: none !important; }
+  body.ca-imprime #ca-impression { display: block; padding: 0 1rem; }
+  #ca-impression article { break-after: page; }
+  #ca-impression article:last-child { break-after: auto; }
+  #ca-impression .ca-vignette-fiche { max-height: 9cm; width: auto; }
+  .ca-impression__lien { margin-top: 1.5rem; color: #666; overflow-wrap: anywhere; }
+}

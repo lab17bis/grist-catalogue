@@ -304,6 +304,8 @@
     h += liste(["tris"], "Tris proposés (le premier est le tri par défaut)", function (ch) {
       return choix(ch.concat(["mode"]), "Tri", TRIS) + texte(ch.concat(["libelle"]), "Libellé");
     }, { mode: "alpha", libelle: "Ordre alphabétique" }, "Ajouter un tri");
+    h += "<h2 class=\"fr-h5 ed-section-titre\">Ma sélection</h2>";
+    h += caseC(["selection", "actif"], "Laisser les visiteurs choisir plusieurs fiches", "Pour les imprimer ensemble ou partager un lien vers leur sélection. Rien n'est enregistré dans Grist.");
     h += "</div>";
     $("#vue").innerHTML = h;
   }
@@ -319,6 +321,8 @@
     h += colonne(["fiche", "liees", "choisies"], "Fiches choisies", { aide: "Colonne Référence vers cette même table, ou texte avec un titre de fiche par ligne." });
     h += colonne(["fiche", "liees", "theme"], "Thème commun", { aide: "Colonne dont une valeur partagée rapproche deux fiches, par exemple les thématiques." });
     h += texte(["fiche", "liees", "titre"], "Titre de la rubrique", { aide: "Vide : « Voir aussi »." });
+    h += "<h3 class=\"fr-h6 ed-section-titre\">Avis des visiteurs</h3>";
+    h += caseC(["fiche", "utile", "actif"], "Demander si la fiche a été utile", "Trois réponses en un clic, sans nom, totalisées dans l'onglet Statistiques. La question s'affiche si le suivi détaillé des visites est activé dans cet onglet.");
     h += "<h3 class=\"fr-h6 ed-section-titre\">Aperçu du document PDF</h3>";
     h += caseC(["fiche", "apercuPdf", "actif"], "Afficher un aperçu du premier fichier PDF (recto et verso)");
     if (lire(["fiche", "apercuPdf", "actif"])) { h += condition(["fiche", "apercuPdf", "condition"]); }
@@ -549,6 +553,25 @@
 
   /* ---------- Démarrage ---------- */
 
+  // Table Projets de grist-projet avec des bilans : catalogue prêt, limité aux projets dont le bilan est à montrer.
+  function estTableProjets() { return ["Bilan", "Reussites", "Difficultes", "Bilan_catalogue"].every(function (c) { return E.colonnes.some(function (x) { return x.colId === c; }); }); }
+  function configBilans() {
+    var a = function (id) { return E.colonnes.some(function (x) { return x.colId === id; }); };
+    return {
+      version: 1,
+      page: { marque: "République\nfrançaise", titre: "Bilans des projets", sousTitre: "Ce que nous avons appris", boutons: [], pied: { accessibilite: "non conforme" } },
+      titre: "Bilans des projets", introduction: "Des projets terminés, racontés par leurs équipes : ce qui a marché, ce qui a été difficile, ce qui peut resservir.",
+      elements: { singulier: "bilan", pluriel: "bilans", feminin: false },
+      colonnes: { titre: "Titre", resume: a("Resume") ? "Resume" : undefined, publie: "Bilan_catalogue", date: a("Echeance") ? "Echeance" : undefined },
+      filtres: a("Thematiques") ? [{ colonne: "Thematiques", libelle: "Thématique", libelleTous: "Toutes" }] : [],
+      recherche: { colonnes: ["Titre", "Resume", "Bilan", "Reussites", "Difficultes", "A_refaire", "Reutilisable"].filter(a) },
+      tris: [{ mode: "recent", libelle: "Plus récents" }, { mode: "alpha", libelle: "Ordre alphabétique" }],
+      fiche: { lienRetour: "Retour aux bilans", liees: a("Thematiques") ? { theme: "Thematiques" } : {}, blocs: [
+        { colonne: "Bilan", titre: "En bref", format: "encadre" }, { colonne: "Reussites", titre: "Ce qui a marché", format: "paragraphes" }, { colonne: "Difficultes", titre: "Ce qui a été difficile", format: "paragraphes" },
+        { colonne: "A_refaire", titre: "À refaire autrement", format: "paragraphes" }, { colonne: "Reutilisable", titre: "Réutilisable par d'autres", format: "paragraphes" }, { colonne: "Thematiques", format: "etiquettes" }].filter(function (b) { return a(b.colonne); }) }
+    };
+  }
+
   function configParDefaut() {
     var texteCols = E.colonnes.filter(function (c) { return c.type === "Text"; });
     var bool = E.colonnes.find(function (c) { return c.type === "Bool" && /valid|publi/i.test(c.colId); });
@@ -576,11 +599,12 @@
       .map(function (c) { return { colId: c.colId, label: c.label || c.colId, type: c.type }; });
     var tok = await grist.docApi.getAccessToken({ readOnly: true });
     E.base = tok.baseUrl;
-    E.config = d.config ? K.completer(d.config) : K.completer(configParDefaut());
+    E.config = d.config ? K.completer(d.config) : K.completer(estTableProjets() ? configBilans() : configParDefaut());
     E.config.page = (d.config && d.config.page) || E.config.page || {};
     modifie(!d.config);
     if (!d.config) {
-      message("info", "Aucun réglage enregistré : un catalogue a été préparé à partir des colonnes de la table « " + E.tableId + " ». Ajustez-le puis enregistrez.");
+      if (estTableProjets()) { message("info", "Aucun réglage enregistré : un catalogue des bilans a été préparé. Il montre seulement les projets dont la case « Bilan montré dans le catalogue » est cochée. Vérifiez l'aperçu, puis enregistrez."); }
+      else message("info", "Aucun réglage enregistré : un catalogue a été préparé à partir des colonnes de la table « " + E.tableId + " ». Ajustez-le puis enregistrez.");
       if (!E.lignes.length) { proposerExemple(); }
     }
     afficher();
