@@ -125,6 +125,7 @@
   },
   "fiche": {
    "lienRetour": "Retour au catalogue",
+   "liees": { "theme": "themes" },
    "infos": [
     {
      "colonne": "duree",
@@ -189,7 +190,8 @@
    "description": "Un tableau à deux axes (par exemple effort et impact) pour visualiser et comparer des options.",
    "themes": [
     "L",
-    "Priorisation"
+    "Priorisation",
+    "Diagnostic"
    ],
    "duree": "Moins d'une heure",
    "public": "5 à 12 personnes",

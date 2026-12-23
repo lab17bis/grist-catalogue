@@ -221,7 +221,7 @@ body {
 .ce-condition { margin: .5rem 0 0; padding: .5rem .75rem; background: var(--background-default-grey); border-left: 3px solid var(--border-plain-blue-france); }
 .ce-condition summary { cursor: pointer; }
 .ce-liste { margin-top: 1rem; }
-.ce-apercu { background: #fff; border: 1px solid var(--border-default-grey); }
+.ce-apercu { background: var(--background-default-grey); border: 1px solid var(--border-default-grey); }
 .ed-textes { max-width: 56rem; }
 
 /* Champs d'une même rangée : libellés, cadres et messages d'erreur sur les mêmes lignes, quelle que soit la longueur

@@ -204,10 +204,10 @@
 
   function htmlSections() {
     var s = E.config.sections = E.config.sections || {};
-    var h = "<h2 class=\"fr-h5 ed-section-titre\">Sections</h2><p class=\"fr-text--sm\">Les sections découpent le catalogue (par exemple par type). Elles s'affichent en boutons au-dessus de la recherche.</p>";
+    var h = "<h2 class=\"fr-h5 ed-section-titre\">Sections</h2><p class=\"fr-text--sm\">Les sections découpent le catalogue (par exemple par type). Elles s'affichent en étiquettes à sélectionner au-dessus de la recherche.</p>";
     h += colonne(["sections", "colonne"], "Colonne des sections");
     if (!s.colonne) { return h; }
-    h += choix(["sections", "affichage"], "Apparence", [["boutons", "Boutons avec le nombre de fiches"], ["etiquettes", "Étiquettes"]]);
+    h += choix(["sections", "affichage"], "Apparence", [["boutons", "Étiquettes avec le nombre de fiches"], ["etiquettes", "Étiquettes seules"]]);
     h += texte(["sections", "libelleTout"], "Libellé du bouton « tout »", { aide: "Par exemple « Tout »." });
     h += texte(["sections", "aide"], "Texte d'aide sous les sections (facultatif)");
     var vals = valeursDe(s.colonne);
@@ -315,6 +315,10 @@
     h += texte(["fiche", "titreFichiers"], "Titre de la zone des fichiers");
     h += texte(["fiche", "libelleLien"], "Libellé du bouton de lien externe");
     h += colonne(["fiche", "galerie"], "Galerie d'images (carrousel)", { types: ["Attachments"], aide: "Remplace la vignette sur la fiche." });
+    h += "<h3 class=\"fr-h6 ed-section-titre\">Fiches liées</h3><p class=\"fr-text--sm\">Trois fiches au plus, en bas de la fiche. Les fiches choisies passent en premier ; le thème commun complète. Sans colonne, rien ne s'affiche.</p>";
+    h += colonne(["fiche", "liees", "choisies"], "Fiches choisies", { aide: "Colonne Référence vers cette même table, ou texte avec un titre de fiche par ligne." });
+    h += colonne(["fiche", "liees", "theme"], "Thème commun", { aide: "Colonne dont une valeur partagée rapproche deux fiches, par exemple les thématiques." });
+    h += texte(["fiche", "liees", "titre"], "Titre de la rubrique", { aide: "Vide : « Voir aussi »." });
     h += "<h3 class=\"fr-h6 ed-section-titre\">Aperçu du document PDF</h3>";
     h += caseC(["fiche", "apercuPdf", "actif"], "Afficher un aperçu du premier fichier PDF (recto et verso)");
     if (lire(["fiche", "apercuPdf", "actif"])) { h += condition(["fiche", "apercuPdf", "condition"]); }

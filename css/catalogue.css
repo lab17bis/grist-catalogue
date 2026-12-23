@@ -51,3 +51,6 @@
 .ca-vue img, .ca-vue canvas { display: block; width: 100%; height: auto; }
 .ca-vue figcaption { padding: .25rem .75rem; color: var(--text-mention-grey); }
 .ca-carrousel__nav { display: flex; align-items: center; justify-content: space-between; padding: .5rem .75rem; border-top: 1px solid var(--border-default-grey); }
+
+#ca-compte:focus { outline: none; }
+@media print { .lab-pagination, .ca-liees { display: none; } }
