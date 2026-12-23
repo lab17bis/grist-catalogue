@@ -2,6 +2,19 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
+## 2026-12-23
+
+- Tableau plus large que l'écran : il défile aussi au clavier dans Safari.
+- Rubriques présentées en étiquettes, avec le nombre de fiches ; 21 fiches par page.
+- « Voir aussi » en bas de fiche : fiches choisies ou du même thème (réglage, désactivé dans les catalogues existants).
+- Un champ obligatoire vide ou mal rempli est signalé sous le champ, et le curseur s'y place.
+- Clavier et lecteurs d'écran : à chaque changement d'écran, le titre reçoit le focus ; il est repris dans le titre de l'onglet du navigateur. Seuls les messages courts sont annoncés, pas la page entière.
+- Thème clair, sombre ou automatique : un seul choix dans le pied de page, commun à tous les widgets.
+- Pied de page : liens obligatoires (mentions légales, données personnelles, cookies) et déclaration d'accessibilité à renseigner dans « En-tête et pied » ; la déclaration suit le modèle officiel et s'affiche depuis la mention du pied de page. L'onglet Publication signale ce qui manque pour une page publique.
+- Volets dépliants : présentation de l'accordéon du DSFR.
+- Éditeur : la barre et ses rubriques suivent le DSFR (navigation principale, puis onglets posés sur le panneau) ; « Enregistrer » est centré dans sa ligne ; sur un écran étroit, la navigation passe dessous et défile.
+- Champs d'une même rangée alignés, quelle que soit la longueur des libellés et des aides.
+
 ## 2026-12-22 (corrections issues de l'audit)
 - Téléphone : les sous-rubriques des réglages s'affichent sous les onglets, et non plus au-dessus ; plus de débordement en largeur.
 - Pages publiques : un bandeau prévient quand le document affiché est hébergé sur un serveur qui n'est pas reconnu comme un serveur de l'administration (`commun/instances.js`). Rien n'est bloqué. Copie hébergée ailleurs : ajoutez votre serveur à la liste.

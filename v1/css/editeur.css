@@ -221,5 +221,17 @@ body {
 .ce-condition { margin: .5rem 0 0; padding: .5rem .75rem; background: var(--background-default-grey); border-left: 3px solid var(--border-plain-blue-france); }
 .ce-condition summary { cursor: pointer; }
 .ce-liste { margin-top: 1rem; }
-.ce-apercu { background: #fff; border: 1px solid var(--border-default-grey); }
+.ce-apercu { background: var(--background-default-grey); border: 1px solid var(--border-default-grey); }
 .ed-textes { max-width: 56rem; }
+
+/* Champs d'une même rangée : libellés, cadres et messages d'erreur sur les mêmes lignes, quelle que soit la longueur
+   des aides. La classe est doublée pour passer devant les marges du DSFR. */
+.ce-ligne3.ce-ligne3 > * { margin-top: 0; margin-bottom: 1.5rem; }
+@supports (grid-template-rows: subgrid) {
+  .ce-ligne3 { row-gap: 0; align-items: stretch; }
+  .ce-ligne3 > * { grid-row: span 3; }
+  .ce-ligne3 > .fr-input-group, .ce-ligne3 > .fr-select-group, .ce-ligne3 > .fr-upload-group { display: grid; grid-template-rows: subgrid; row-gap: 0; }
+  .ce-ligne3 > .fr-input-group > .fr-label, .ce-ligne3 > .fr-select-group > .fr-label, .ce-ligne3 > .fr-upload-group > .fr-label { align-self: end; }
+}
+.ce-ligne3.ce-ligne3 { margin-bottom: 0; }
+.ce-ligne3.ce-ligne3:last-child { margin-bottom: -1.5rem; }
