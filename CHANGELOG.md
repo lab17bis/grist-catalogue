@@ -2,7 +2,7 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
-## En essai (adresse sans numéro, pas encore dans v1)
+## 2026-12-23
 
 - Tableau plus large que l'écran : il défile aussi au clavier dans Safari.
 - Rubriques présentées en étiquettes, avec le nombre de fiches ; 21 fiches par page.
