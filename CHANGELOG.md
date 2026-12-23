@@ -2,9 +2,9 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
-## Version 2, 2026-12-23
+## 2026-12-24
 
-- Version 2 : une nouvelle adresse, `v2/`. La version 1 reste en service, inchangée. Pour changer, remplacez `v1` par `v2` dans l'adresse du widget ; tables et réglages sont repris tels quels.
+- Prêt pour une future version : quand le dépôt en annonce une, les propriétaires du document peuvent changer de version depuis l'éditeur, sans rien recopier. Rien ne s'affiche pour l'instant.
 - Ma sélection : choisir plusieurs fiches, les imprimer ensemble ou partager un lien. Rien n'est écrit dans Grist.
 - « Cette fiche vous a-t-elle été utile ? » : trois réponses en un clic, sans nom, totalisées dans les statistiques (à activer).
 - Bilans de projets : posé sur la table `Projets` de grist-projet, le catalogue se prépare seul, limité aux projets dont le bilan est à montrer.
