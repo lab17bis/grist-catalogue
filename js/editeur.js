@@ -428,7 +428,7 @@
     else if (E.vue === "json") { vueJson(); }
     else if (E.vue === "apercu") { vueApercu(); }
     else if (E.vue === "statistiques" && window.VisitesLab) { window.VisitesLab.monterStatistiques($("#vue"), { outil: "grist-catalogue", detail: true }); }
-    else { vuePublication(); blocMode(); }
+    else { vuePublication(); blocMode(); if (window.PageEditeur.placerAlerte) { window.PageEditeur.placerAlerte(document.querySelector("#vue"), E.config.page, function () { E.vue = "page"; afficher(); }); } }
     window.scrollTo(0, y);
   }
 
