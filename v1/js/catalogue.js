@@ -917,12 +917,15 @@
       dernierMode = mode;
     }
 
+    // Grist remonte la page à chaque changement de données : les écouteurs du montage précédent sont retirés, sinon un clic compterait deux fois.
+    if (app._arretCatalogue) { app._arretCatalogue.abort(); }
+    var arret = app._arretCatalogue = new AbortController(), ecoute = { signal: arret.signal };
     app.addEventListener("input", function (ev) {
       if (ev.target.id === "ca-q") { etat.q = ev.target.value; majResultats(); }
-    });
+    }, ecoute);
     app.addEventListener("change", function (ev) {
       if (ev.target.id === "ca-tri") { etat.tri = ev.target.value; majResultats(); }
-    });
+    }, ecoute);
     app.addEventListener("click", function (ev) {
       var b = ev.target.closest("button");
       if (!b) { return; }
@@ -956,12 +959,12 @@
         else { etat.filtres[colonne] = v; }
         rendreListe();
       }
-    });
-    window.addEventListener("hashchange", rendre);
+    }, ecoute);
+    window.addEventListener("hashchange", rendre, ecoute);
     rendre();
     return {
       rendre: rendre,
-      detruire: function () { window.removeEventListener("hashchange", rendre); }
+      detruire: function () { arret.abort(); }
     };
   }
 
