@@ -4,6 +4,7 @@ Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans ret
 
 ## 2026-12-24
 
+- Correction : dans Grist, une réponse à « Cette fiche vous a-t-elle été utile ? » pouvait être comptée deux fois.
 - Prêt pour une future version : quand le dépôt en annonce une, les propriétaires du document peuvent changer de version depuis l'éditeur, sans rien recopier. Rien ne s'affiche pour l'instant.
 - Ma sélection : choisir plusieurs fiches, les imprimer ensemble ou partager un lien. Rien n'est écrit dans Grist.
 - « Cette fiche vous a-t-elle été utile ? » : trois réponses en un clic, sans nom, totalisées dans les statistiques (à activer).

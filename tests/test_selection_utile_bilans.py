@@ -33,9 +33,9 @@ with sync_playwright() as p:
     cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'exemples', 'demo.json')))
     for actif in (True, False):
         pg.evaluate('''([c, l, t, actif]) => { document.body.innerHTML = '<main id="z"></main>'; window.EV = []; window.VisitesLab = { evenement: o => { EV.push(o); return Promise.resolve(true); }, suiviActif: () => Promise.resolve(actif) };
-          location.hash = '#r/' + l[0].id; Catalogue.monter(document.getElementById('z'), { config: c, lignes: l, types: t, source: { urlPj: () => Promise.reject() } }); }''', [cfg['config'], [dict(x, publie=True) for x in cfg['lignes']], cfg['types'], actif]); pg.wait_for_timeout(300)
+          location.hash = '#r/' + l[0].id; for (let n = 0; n < 2; n++) Catalogue.monter(document.getElementById('z'), { config: c, lignes: l, types: t, source: { urlPj: () => Promise.reject() } }); }''', [cfg['config'], [dict(x, publie=True) for x in cfg['lignes']], cfg['types'], actif]); pg.wait_for_timeout(300)
         if actif:
-            pg.locator('[data-utile="Utile"]').click(); verifier('réponse comptée sans nom', pg.evaluate('EV[EV.length-1].action') == 'Utile' and pg.evaluate('Object.keys(EV[EV.length-1])') == ['action', 'element', 'outil'], pg.evaluate('EV'))
+            pg.locator('[data-utile="Utile"]').click(); verifier('page remontée par Grist : réponse comptée une seule fois', pg.evaluate("EV.filter(e => e.action === 'Utile').length") == 1, pg.evaluate('EV')); verifier('réponse comptée sans nom', pg.evaluate('EV[EV.length-1].action') == 'Utile' and pg.evaluate('Object.keys(EV[EV.length-1])') == ['action', 'element', 'outil'], pg.evaluate('EV'))
         else: verifier('suivi inactif : question non posée', pg.locator('[data-utile]').count() == 0)
     pg.set_viewport_size({'width': 360, 'height': 800}); pg.goto(H + '/index.html?demo#s/' + ids[0]); pg.reload(); pg.wait_for_selector('.ca-selection'); verifier('téléphone sans débordement', pg.evaluate('document.documentElement.scrollWidth <= innerWidth')); pg.close()
 
