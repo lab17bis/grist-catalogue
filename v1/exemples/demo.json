@@ -125,7 +125,9 @@
   },
   "fiche": {
    "lienRetour": "Retour au catalogue",
-   "liees": { "theme": "themes" },
+   "liees": {
+    "theme": "themes"
+   },
    "infos": [
     {
      "colonne": "duree",
@@ -162,7 +164,10 @@
      "colonne": "themes",
      "format": "etiquettes"
     }
-   ]
+   ],
+   "utile": {
+    "actif": true
+   }
   }
  },
  "types": {

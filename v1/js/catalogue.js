@@ -68,6 +68,8 @@
     c.fiche = Object.assign({ infos: [], blocs: [], lienRetour: "Retour au catalogue", titreFichiers: "Télécharger et consulter", libelleLien: "Ouvrir le lien externe" }, c.fiche || {});
     c.fiche.apercuPdf = c.fiche.apercuPdf || { actif: false };
     c.fiche.liees = c.fiche.liees || {};
+    c.fiche.utile = c.fiche.utile || { actif: false };
+    c.selection = Object.assign({ actif: true }, c.selection || {});
     return c;
   }
 
@@ -444,6 +446,73 @@
     }
 
     /* --- liste --- */
+    /* --- ma sélection --- */
+    // Quelques fiches choisies, à imprimer ensemble ou à partager par un lien (#s/3,8). Rien n'est écrit dans Grist :
+    // la sélection vit dans la page, et dans l'onglet du navigateur jusqu'à sa fermeture.
+    var selection = [], CLE_SEL = "catalogue-selection:" + location.pathname + location.search;
+    if (c.selection.actif) { try { selection = JSON.parse(sessionStorage.getItem(CLE_SEL) || "[]"); } catch (e) { selection = []; } }
+    function connue(id) { return lignes.some(function (r) { return String(r.id) === String(id); }); }
+    selection = (Array.isArray(selection) ? selection : []).map(String).filter(connue);
+    function garderSelection() { try { sessionStorage.setItem(CLE_SEL, JSON.stringify(selection)); } catch (e) { /* onglet privé : gardée dans la page */ } }
+    function fichesChoisies() { return selection.map(function (id) { return lignes.filter(function (r) { return String(r.id) === id; })[0]; }).filter(Boolean); }
+    function boutonChoisir(r) {
+      if (!c.selection.actif) { return ""; }
+      var oui = selection.indexOf(String(r.id)) >= 0, e = el.feminin ? "e" : "";
+      return "<button type=\"button\" class=\"fr-btn fr-btn--sm ca-choisir" + (oui ? "" : " fr-btn--secondary") + "\" data-choisir=\"" + esc(r.id) + "\" aria-pressed=\"" + oui + "\">" +
+        (oui ? "<span class=\"ca-coche\" aria-hidden=\"true\">✓</span>Choisi" + e : "Choisir") + "<span class=\"fr-sr-only\"> : " + esc(titre(r)) + "</span></button>";
+    }
+    function lienSelection() { return (opts.lienPublic || location.href.split("#")[0]) + "#s/" + selection.map(encodeURIComponent).join(","); }
+    function htmlBarreSelection(surLaPage) {
+      if (!c.selection.actif || (!selection.length && !surLaPage)) { return ""; }
+      return "<div class=\"ca-selection\" role=\"region\" aria-label=\"Ma sélection\"><p class=\"ca-selection__compte\" role=\"status\"><strong>Ma sélection :</strong> " + esc(nombre(selection.length)) + "</p>" +
+        "<div class=\"ca-selection__gestes\">" + (surLaPage ? "<button type=\"button\" class=\"fr-btn fr-btn--sm fr-btn--tertiary\" data-selection=\"vider\"" + (selection.length ? "" : " disabled") + ">Tout retirer</button>" : "<a class=\"fr-btn fr-btn--sm fr-btn--tertiary\" href=\"#s/" + esc(selection.map(encodeURIComponent).join(",")) + "\">Voir</a>") +
+        "<button type=\"button\" class=\"fr-btn fr-btn--sm fr-btn--secondary\" data-selection=\"copier\"" + (selection.length ? "" : " disabled") + ">Copier le lien</button>" +
+        "<button type=\"button\" class=\"fr-btn fr-btn--sm\" data-selection=\"imprimer\"" + (selection.length ? "" : " disabled") + ">Imprimer<span class=\"fr-sr-only\"> la sélection</span></button></div>" +
+        "<p class=\"ca-selection__lien fr-text--sm\" hidden><label for=\"ca-sel-lien\">Copiez ce lien :</label> <input class=\"fr-input\" id=\"ca-sel-lien\" readonly></p></div>";
+    }
+    function majBarreSelection() {
+      var page = /^#s\//.test(location.hash), b = app.querySelector(".ca-selection"), h = htmlBarreSelection(page);
+      if (b) { b.remove(); }
+      if (h) { app.insertAdjacentHTML("beforeend", h); }
+    }
+    function choisir(id) {
+      var i = selection.indexOf(id);
+      if (i >= 0) { selection.splice(i, 1); } else { selection.push(id); }
+      garderSelection();
+      var r = lignes.filter(function (x) { return String(x.id) === id; })[0];
+      Array.prototype.forEach.call(app.querySelectorAll("[data-choisir]"), function (b) {
+        if (b.getAttribute("data-choisir") !== id) { return; }
+        var foyer = document.activeElement === b;
+        b.insertAdjacentHTML("afterend", boutonChoisir(r)); var n = b.nextElementSibling; b.remove(); if (foyer) { n.focus(); }
+      });
+      majBarreSelection();
+      if (/^#s\//.test(location.hash)) { try { history.replaceState(null, "", "#s/" + selection.join(",")); } catch (e) { /* cadre sans historique */ } }
+    }
+    function rendreSelection(ids) {
+      selection = ids.split(",").map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ""; } }).filter(function (x, i, l) { return x && connue(x) && l.indexOf(x) === i; });
+      garderSelection();
+      app.innerHTML = "<div class=\"ca-haut-fiche\"><a class=\"fr-link\" href=\"#\"><span aria-hidden=\"true\">← </span>" + esc(c.fiche.lienRetour) + "</a></div><h1 class=\"fr-h3\">Ma sélection</h1>" +
+        (selection.length ? "<p>Imprimez ces " + esc(el.pluriel) + " ensemble, ou copiez le lien pour partager votre sélection.</p>" + grille(fichesChoisies()) : "<p>Votre sélection est vide. Choisissez des " + esc(el.pluriel) + " dans le catalogue.</p>") + htmlBarreSelection(true);
+      chargerImages();
+    }
+    function copierSelection(b) {
+      var url = lienSelection(), t = document.createElement("textarea"), ok = false;
+      try { t.value = url; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      t.remove();
+      if (ok) { b.textContent = "Lien copié ✓"; b.focus(); setTimeout(function () { b.textContent = "Copier le lien"; }, 2500); return; }
+      var z = app.querySelector(".ca-selection__lien"), ch = document.getElementById("ca-sel-lien"); z.hidden = false; ch.value = url; ch.focus(); ch.select();
+    }
+    // Impression : toutes les fiches choisies l'une après l'autre, une par page, avec leurs images.
+    function imprimerSelection() {
+      var z = document.createElement("div"); z.id = "ca-impression";
+      z.innerHTML = fichesChoisies().map(function (r) { return "<article><p class=\"fr-text--xs\">" + esc((c.page && c.page.titre) || c.titre) + "</p>" + corpsFiche(r, true) + "<p class=\"fr-text--xs ca-impression__lien\">" + esc(lienFiche(r)) + "</p></article>"; }).join("");
+      document.body.appendChild(z); document.body.classList.add("ca-imprime");
+      var fin = function () { document.body.classList.remove("ca-imprime"); z.remove(); window.removeEventListener("afterprint", fin); };
+      window.addEventListener("afterprint", fin);
+      var images = Array.prototype.map.call(z.querySelectorAll("img[data-pj]"), function (img) { return blobDe(img.getAttribute("data-pj")).then(function (u) { img.src = u; return img.decode ? img.decode() : null; }).catch(function () { img.remove(); }); });
+      Promise.race([Promise.all(images), new Promise(function (ok) { setTimeout(ok, 6000); })]).then(function () { window.print(); });
+    }
+
     function carte(r) {
       var texte = premiere(r, [col.resume, col.description].filter(Boolean).join("|"));
       var details = (c.carte.details || []).map(function (spec) {
@@ -453,7 +522,7 @@
       return "<div class=\"fr-col-12 fr-col-md-6 fr-col-lg-4\"><div class=\"fr-card fr-enlarge-link\"><div class=\"fr-card__body\"><div class=\"fr-card__content\">" +
         "<h3 class=\"fr-card__title\"><a href=\"#r/" + esc(r.id) + "\">" + esc(titre(r)) + "</a></h3>" +
         (texte ? "<p class=\"fr-card__desc ca-coupe\">" + esc(texte.valeur) + "</p>" : "") +
-        "<div class=\"fr-card__start\">" + etiquettes(r, "carte", true) + (details ? "<p class=\"fr-card__detail\">" + esc(details) + "</p>" : "") + "</div>" +
+        "<div class=\"fr-card__start\">" + (c.selection.actif ? "<div class=\"ca-carte__tete\">" + (etiquettes(r, "carte", true) || "<span></span>") + boutonChoisir(r) + "</div>" : etiquettes(r, "carte", true)) + (details ? "<p class=\"fr-card__detail\">" + esc(details) + "</p>" : "") + "</div>" +
         "</div></div>" + imageCarte(r) + "</div></div>";
     }
     function grille(lst) {
@@ -544,7 +613,7 @@
         h += "<div class=\"fr-select-group ca-tri\"><label class=\"fr-label\" for=\"ca-tri\">Trier par</label><select class=\"fr-select\" id=\"ca-tri\">" +
           c.tris.map(function (t) { return "<option value=\"" + esc(t.mode) + "\"" + (etat.tri === t.mode ? " selected" : "") + ">" + esc(t.libelle) + "</option>"; }).join("") + "</select></div>";
       }
-      h += "</div><div id=\"ca-resultats\">" + r.html + "</div>";
+      h += "</div><div id=\"ca-resultats\">" + r.html + "</div>" + htmlBarreSelection(false);
       app.innerHTML = h;
       chargerImages();
     }
@@ -743,22 +812,16 @@
       try { if (opts.titrePage !== false && global.VisitesLab) { global.VisitesLab.evenement({ action: action, element: element, outil: "grist-catalogue" }); } } catch (e) { /* le compteur ne doit jamais gêner */ }
     }
 
-    function rendreFiche(id) {
-      var r = lignes.filter(function (x) { return String(x.id) === String(id); })[0];
-      if (!r) { location.hash = ""; return; }
+    // Contenu d'une fiche, commun à la page et à l'impression d'une sélection (une seule image, sans carrousel).
+    function corpsFiche(r, impression) {
       var galerie = enListe(c.fiche.galerie ? r[c.fiche.galerie] : null);
       var image = enListe(col.image ? r[col.image] : null)[0];
+      if (impression && galerie.length) { image = galerie[0]; galerie = []; }
       var visuel = galerie.length ?
         carrousel(galerie.map(function (g) { return "<img class=\"fr-responsive-img\" data-pj=\"" + esc(g) + "\" alt=\"Illustration de « " + esc(titre(r)) + " »\" src=\"" + PIXEL + "\">"; }), [], "Illustrations") :
         (image ? "<img class=\"fr-responsive-img ca-vignette-fiche\" data-pj=\"" + esc(image) + "\" alt=\"\" src=\"" + PIXEL + "\">" : "");
-      var pdf = c.fiche.apercuPdf.actif && verifie(c.fiche.apercuPdf.condition, r) && col.fichiers && enListe(r[col.fichiers]).length;
-      if (visuel || pdf) { visuel = "<div id=\"ca-visuel\">" + visuel + "</div>"; }
-
-      var h = "<div class=\"ca-haut-fiche\"><a class=\"fr-link\" href=\"#\" id=\"ca-retour\"><span aria-hidden=\"true\">← </span>" + esc(c.fiche.lienRetour) + "</a>" +
-        "<button type=\"button\" class=\"fr-btn fr-btn--tertiary fr-btn--sm\" id=\"ca-copier\">Copier le lien de cette fiche</button></div>" +
-        "<p class=\"fr-text--sm ca-lien-manuel\" id=\"ca-lien-manuel\" hidden><label for=\"ca-lien-champ\">Copiez ce lien :</label> <input class=\"fr-input\" id=\"ca-lien-champ\" readonly></p>" +
-        "<p class=\"fr-sr-only\" role=\"status\" id=\"ca-statut-copie\"></p>" +
-        "<h1 class=\"fr-h2\">" + esc(titre(r)) + "</h1>" + etiquettes(r, "fiche", false) +
+      if (!impression && (visuel || pdfDe(r))) { visuel = "<div id=\"ca-visuel\">" + visuel + "</div>"; }
+      return "<h1 class=\"fr-h2\">" + esc(titre(r)) + "</h1>" + etiquettes(r, "fiche", false) +
         "<div class=\"fr-grid-row fr-grid-row--gutters\">" +
         (visuel ? "<div class=\"fr-col-12 fr-col-lg-5\">" + visuel + "</div>" : "") +
         "<div class=\"fr-col-12" + (visuel ? " fr-col-lg-7" : "") + "\">" +
@@ -766,6 +829,34 @@
         htmlInfos(r) +
         c.fiche.blocs.map(function (b) { return htmlBloc(b, r); }).join("") +
         "</div></div>";
+    }
+    function pdfDe(r) { return c.fiche.apercuPdf.actif && verifie(c.fiche.apercuPdf.condition, r) && col.fichiers && enListe(r[col.fichiers]).length; }
+
+    // « Cette fiche vous a-t-elle été utile ? » : une réponse par fiche et par chargement, comptée par le compteur de visites (sans nom).
+    // La question ne s'affiche que si la réponse est gardée : suivi détaillé actif dans le document. Aperçu et démonstration : montrée, rien n'est compté.
+    var avisDonnes = {};
+    function blocUtile(r) {
+      var f = el.feminin, sing = String(el.singulier || "fiche"), ce = f ? "Cette " : /^[aeiouyhéèêâîôœ]/i.test(sing) ? "Cet " : "Ce ";
+      var rep = [["Utile", "Oui, je l'ai utilisé" + (f ? "e" : "")], ["Donne une idée", (f ? "Elle" : "Il") + " m'a donné une idée"], ["Pas utile", "Pas vraiment"]], d = avisDonnes[r.id];
+      return "<h2 class=\"fr-h6\" id=\"ca-utile-t\">" + esc(ce + sing) + " vous a-t-" + (f ? "elle" : "il") + " été utile ?</h2><div class=\"ca-utile__reponses\" role=\"group\" aria-labelledby=\"ca-utile-t\">" +
+        rep.map(function (x) { return "<button type=\"button\" class=\"fr-btn fr-btn--sm" + (d === x[0] ? "" : " fr-btn--secondary") + "\" data-utile=\"" + x[0] + "\" aria-pressed=\"" + (d === x[0]) + "\"" + (d && d !== x[0] ? " disabled" : "") + ">" + esc(x[1]) + "</button>"; }).join("") +
+        "</div><p class=\"fr-text--xs fr-mb-0\" role=\"status\">" + (d ? "Merci pour votre réponse." : "Réponse anonyme : ni nom, ni adresse.") + "</p>";
+    }
+    function poserUtile(r) {
+      var z = document.getElementById("ca-utile"); if (!z) { return; }
+      var montrer = function (oui) { if (oui && document.contains(z)) { z.innerHTML = blocUtile(r); z.hidden = false; } };
+      if (opts.demo || opts.titrePage === false) { montrer(true); return; }
+      if (global.VisitesLab && global.VisitesLab.suiviActif) { global.VisitesLab.suiviActif({ outil: "grist-catalogue" }).then(montrer); }
+    }
+
+    function rendreFiche(id) {
+      var r = lignes.filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!r) { location.hash = ""; return; }
+      var pdf = pdfDe(r);
+      var h = "<div class=\"ca-haut-fiche\"><a class=\"fr-link\" href=\"#\" id=\"ca-retour\"><span aria-hidden=\"true\">← </span>" + esc(c.fiche.lienRetour) + "</a>" +
+        "<div class=\"ca-haut-fiche__gestes\">" + boutonChoisir(r) + "<button type=\"button\" class=\"fr-btn fr-btn--tertiary fr-btn--sm\" id=\"ca-copier\">Copier le lien de cette fiche</button></div></div>" +
+        "<p class=\"fr-text--sm ca-lien-manuel\" id=\"ca-lien-manuel\" hidden><label for=\"ca-lien-champ\">Copiez ce lien :</label> <input class=\"fr-input\" id=\"ca-lien-champ\" readonly></p>" +
+        "<p class=\"fr-sr-only\" role=\"status\" id=\"ca-statut-copie\"></p>" + corpsFiche(r);
       var fichiers = enListe(col.fichiers ? r[col.fichiers] : null);
       var lien = col.lien ? adresseWeb(r[col.lien]) : null;
       if (fichiers.length || lien) {
@@ -777,7 +868,9 @@
         }
         h += "</ul>";
       }
-      app.innerHTML = h + htmlLiees(r);
+      if (c.fiche.utile.actif) { h += "<section class=\"ca-utile\" id=\"ca-utile\" hidden></section>"; }
+      app.innerHTML = h + htmlLiees(r) + htmlBarreSelection(false);
+      if (c.fiche.utile.actif) { poserUtile(r); }
       document.getElementById("ca-retour").addEventListener("click", function (e) { e.preventDefault(); location.hash = ""; });
       document.getElementById("ca-copier").addEventListener("click", function () { copierLien(lienFiche(r)); });
       Array.prototype.forEach.call(app.querySelectorAll("[data-fichier]"), function (b) {
@@ -810,13 +903,14 @@
       var m = /^#r\/(.+)$/.exec(location.hash);
       var fiche = m ? rendreFiche(decodeURIComponent(m[1])) : null;
       if (fiche) { compter("Consultation", titre(fiche)); }
-      if (!m) { rendreListe(); }
+      var ms = !m && c.selection.actif ? /^#s\/(.*)$/.exec(location.hash) : null;
+      if (ms) { rendreSelection(ms[1]); } else if (!m) { rendreListe(); }
       if (global.PageDSFR) { global.PageDSFR.contextualiser({ titre: fiche ? titre(fiche) : c.titre }); }
       if (opts.titrePage !== false) {
         var titreSite = (c.page && c.page.titre) || c.titre;
         document.title = fiche ? titre(fiche) + " – " + titreSite : c.titre + (titreSite !== c.titre ? " – " + titreSite : "");
       }
-      var mode = m ? "fiche" : "liste";
+      var mode = m ? "fiche" : ms ? "selection" : "liste";
       if (dernierMode && mode !== dernierMode) {
         var t = app.querySelector("h1"); if (t) { t.setAttribute("tabindex", "-1"); try { t.focus({ preventScroll: true }); } catch (e) { /* rien */ } }
       }
@@ -832,6 +926,20 @@
     app.addEventListener("click", function (ev) {
       var b = ev.target.closest("button");
       if (!b) { return; }
+      if (b.hasAttribute("data-choisir")) { choisir(b.getAttribute("data-choisir")); return; }
+      if (b.hasAttribute("data-selection")) {
+        var g = b.getAttribute("data-selection");
+        if (g === "copier") { copierSelection(b); } else if (g === "imprimer") { imprimerSelection(); }
+        else { selection = []; garderSelection(); if (location.hash === "#s/") { rendreSelection(""); } else { location.hash = "#s/"; } }
+        return;
+      }
+      if (b.hasAttribute("data-utile")) {
+        var mu = /^#r\/(.+)$/.exec(location.hash), ru = mu && lignes.filter(function (x) { return String(x.id) === decodeURIComponent(mu[1]); })[0];
+        if (!ru || avisDonnes[ru.id]) { return; }
+        avisDonnes[ru.id] = b.getAttribute("data-utile"); compter(avisDonnes[ru.id], titre(ru));
+        document.getElementById("ca-utile").innerHTML = blocUtile(ru); var ub = app.querySelector("[data-utile][aria-pressed=true]"); if (ub) { ub.focus(); }
+        return;
+      }
       if (b.hasAttribute("data-page")) {
         pageListe = Number(b.getAttribute("data-page")); majResultats(true);
         var haut = document.getElementById("ca-compte"); haut.setAttribute("tabindex", "-1"); haut.focus({ preventScroll: true }); haut.scrollIntoView({ block: "center" });

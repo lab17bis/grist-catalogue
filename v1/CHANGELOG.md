@@ -2,6 +2,14 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
+## 2026-12-24
+
+- Prêt pour une future version : quand le dépôt en annonce une, les propriétaires du document peuvent changer de version depuis l'éditeur, sans rien recopier. Rien ne s'affiche pour l'instant.
+- Ma sélection : choisir plusieurs fiches, les imprimer ensemble ou partager un lien. Rien n'est écrit dans Grist.
+- « Cette fiche vous a-t-elle été utile ? » : trois réponses en un clic, sans nom, totalisées dans les statistiques (à activer).
+- Bilans de projets : posé sur la table `Projets` de grist-projet, le catalogue se prépare seul, limité aux projets dont le bilan est à montrer.
+- Bandeau de chiffres des statistiques harmonisé dans tous les widgets : même présentation, mêmes repères au téléphone et en thème sombre.
+
 ## 2026-12-23
 
 - Tableau plus large que l'écran : il défile aussi au clavier dans Safari.
